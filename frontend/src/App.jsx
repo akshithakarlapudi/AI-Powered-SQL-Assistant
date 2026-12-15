@@ -36,7 +36,10 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
-const API_URL = "http://127.0.0.1:8000/api/ask";
+const LOCAL_API_URL = "http://127.0.0.1:8000/api/ask";
+const API_URL =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV ? LOCAL_API_URL : "");
 
 const suggestions = [
   { text: "What is the average age of employees?", icon: UsersRound },
@@ -68,6 +71,13 @@ function App() {
     const userQuestion = (customQuestion || question).trim();
 
     if (!userQuestion || loading) return;
+
+    if (!API_URL) {
+      setError(
+        "Backend URL is not configured. Set the VITE_API_URL deployment variable.",
+      );
+      return;
+    }
 
     const userMessage = {
       id: Date.now(),
